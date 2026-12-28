@@ -257,7 +257,7 @@ function render() {
   let result=`<div class="cap">AWHAS · estimated probability of diabetes</div><div class="big">${prob}<small>%</small></div><div class="eval-summary">Evaluated for: ${female?"Female":"Male"} · ${age} yrs · ${fixed(weight,1)} kg · ${fixed(height,1)} cm · Waist ${fixed(waist,1)} cm</div><div class="hr"></div><div class="kv"><div><div class="cap">AWHAS log-odds</div><div class="v">${fixed(lp,3)}</div></div><div><div class="cap">Sex coding</div><div class="v">${female ? 'F = 1' : 'M = 0'}</div></div></div>`;
   if(age<DEV_AGE[0] || age>DEV_AGE[1])result+=`<div class="warn">Developed in adults aged ${DEV_AGE[0]}–${DEV_AGE[1]} years. In an older Indian cohort (LASI) the age term overestimated risk, so estimates above ${DEV_AGE[1]} years are not reliable.</div>`;
   if(flags.length)result+=`<div class="warn"><b>Unusual measurement combination:</b> ${flags.join(" ")} Secondary shape indices may not be interpretable at extreme body proportions.</div>`;
-  result+=`<div class="note">Population-level estimate from a cross-sectional survey in which 2.7% had diabetes. It is not a diagnosis, a screening result or medical advice, and does not replace a blood glucose or HbA1c test.</div>`;
+  result+=`<div class="note">Population-level estimate from a cross-sectional survey. It is not a diagnosis or medical advice, and does not replace a blood glucose or HbA1c test.</div>`;
   get("result").innerHTML=result;
   const n_dots=Math.min(100,Math.max(0,Number(fixed(p,0))));
   const dots='<span class="dot on"></span>'.repeat(n_dots)+'<span class="dot"></span>'.repeat(100-n_dots);
