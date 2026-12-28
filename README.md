@@ -9,7 +9,7 @@ The study compares nine anthropometric indices for diabetes in **635,673 adults 
 
 ## Online calculator
 
-**[Open the AWHAS calculator and enter your measurements](https://digemed.github.io/AWHAS_score_calculator/)**
+# [Open <sub>the AWHAS calculator and enter your measurements</sub>](https://digemed.github.io/AWHAS_score_calculator/)
 
 [![Open the AWHAS calculator. The preview shows an example for a 35-year-old man with an estimated probability of 2.9%.](./dashboard.svg?v=nfhs5-635673)](https://digemed.github.io/AWHAS_score_calculator/)
 
@@ -30,4 +30,4 @@ WC is waist circumference. Sex is coded as 0 for male and 1 for female.
 
 ## Intended use
 
-The equations were derived in a cross-sectional survey of adults aged 18–54 years. They estimate the probability of prevalent diabetes in that population. They are intended for **research use only** and cannot be used as a diagnostic or screening test.
+The equations were derived in a cross-sectional survey of adults aged 18–54 years. They estimate the probability of prevalent diabetes in that population. They are intended for **research use only**.
