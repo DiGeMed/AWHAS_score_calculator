@@ -5,7 +5,7 @@ This repository contains the code accompanying the manuscript *“Anthropometric
 **Nikita, Sreeshma Raj K, Safeer Khan, Kumardeep Chaudhary**  
 CSIR-Institute of Genomics and Integrative Biology, New Delhi
 
-The study compares nine anthropometric indices for diabetes in **635,673 adults aged 18–54 years** from India’s National Family Health Survey-5 (NFHS-5, 2019–21). It derives AWHAS, a logistic score based on age, weight, height, abdominal (waist) circumference and sex. The study evaluates the score in the Longitudinal Ageing Study in India (LASI, Wave 1) and NHANES 2017–2023.
+The study compares nine anthropometric indices for diabetes in **67,000 adults aged 18–54 years** from India’s National Family Health Survey-5 (NFHS-5, 2019–21). It derives AWHAS, a logistic score based on age, weight, height, abdominal (waist) circumference and sex. The study evaluates the score in the Longitudinal Ageing Study in India (LASI, Wave 1) and NHANES 2017–2023.
 
 ## Online calculator
 
