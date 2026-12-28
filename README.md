@@ -9,7 +9,7 @@ The study compares nine anthropometric indices for diabetes in **635,673 adults 
 
 ## Online calculator
 
-# [Open <sub>the AWHAS calculator and enter your measurements</sub>](https://digemed.github.io/AWHAS_score_calculator/)
+[![Open the AWHAS calculator and enter your measurements](./open.svg)](https://digemed.github.io/AWHAS_score_calculator/)
 
 [![Open the AWHAS calculator. The preview shows an example for a 35-year-old man with an estimated probability of 2.9%.](./dashboard.svg?v=nfhs5-635673)](https://digemed.github.io/AWHAS_score_calculator/)
 
