@@ -30,4 +30,4 @@ WC is waist circumference. Sex is coded as 0 for male and 1 for female.
 
 ## Intended use
 
-The equations were derived in a cross-sectional survey of adults aged 18–54 years. They estimate the probability of prevalent diabetes in that population. They are intended for **research use only**.
+The equations were derived in a cross-sectional survey of adults aged 18–54 years. They estimate the probability of diabetes in that population. They are intended for **research use only**.
