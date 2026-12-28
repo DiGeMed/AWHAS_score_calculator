@@ -114,6 +114,8 @@ button:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
 .idx table td{border-bottom-color:rgba(31,56,100,.07)}
 .idx .pill{display:inline-block;line-height:1.6}
 .eq .f{overflow-wrap:anywhere}
+.ruo{margin-top:.5rem;font-weight:600;color:var(--ink)}
+.lede a,.eq a{color:var(--navy);text-decoration:underline;font-weight:500}
 .foot a{color:var(--navy);text-decoration:none;font-weight:500}
 .foot a:hover{text-decoration:underline}
 @media(max-width:950px){.columns{gap:2rem}.kv{column-gap:1.5rem}}
@@ -130,7 +132,7 @@ button:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
 </head>
 <body class="stApp">
 <main class="block-container">
-<div class="kicker">Age Weighted Health Assessment Score</div><div class="title">AWHAS calculator</div><div class="rule"></div><div class="lede">A multivariable logistic regression model estimating the probability of diabetes from anthropometric and demographic measurements, derived in 675,147 Indian adults (NFHS-5).</div>
+<div class="kicker">Age Weighted Health Assessment Score</div><div class="title">AWHAS calculator</div><div class="rule"></div><div class="lede">A multivariable logistic regression model estimating the probability of diabetes from anthropometric and demographic measurements, derived in over 675,000 Indian adults (<a href="https://www.dhsprogram.com/publications/publication-fr375-dhs-final-reports.cfm" target="_blank" rel="noopener noreferrer">NFHS-5</a>).</div>
 <div class="columns" data-testid="stHorizontalBlock">
  <div><div data-testid="stVerticalBlockBorderWrapper">
   <div class="sec">Your measurements</div>
@@ -159,7 +161,7 @@ button:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
 </div>
 <div id="interpretation"></div>
 <div id="comparison"></div>
-<div class="eq"><div class="cap">Model equation</div><div class="f">AWHAS = −5.8183 + 0.0186·Weight − 0.0229·Height + 0.0296·Waist + 0.0700·Age − 0.2580·Sex</div><div class="s">Weight in kg, height and waist in cm, age in years; sex: female = 1, male = 0. Probability p = 1 / (1 + e<sup>−AWHAS</sup>). Fitted by logistic regression in 70% of adults aged 18–54 years (87.5% women) from India's National Family Health Survey-5 (2019–21).</div></div><div class="foot">No data entered here are stored · <a href="https://github.com/DiGeMed">DiGeMed Lab</a></div>
+<div class="eq"><div class="cap">Model equation</div><div class="f">AWHAS = −5.8183 + 0.0186·Weight − 0.0229·Height + 0.0296·Waist + 0.0700·Age − 0.2580·Sex</div><div class="s">Weight in kg, height and waist in cm, age in years; sex: female = 1, male = 0. Probability p = 1 / (1 + e<sup>−AWHAS</sup>). Fitted by logistic regression in 70% of adults aged 18–54 years (87.5% women) from India's <a href="https://www.dhsprogram.com/publications/publication-fr375-dhs-final-reports.cfm" target="_blank" rel="noopener noreferrer">National Family Health Survey-5 (2019–21)</a>.</div></div><div class="foot">No data entered here are stored · <a href="https://github.com/DiGeMed">DiGeMed Lab</a><div class="ruo">For research purposes only</div></div>
 </main>
 <script>
 (() => {
