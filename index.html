@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWHAS calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%93%8F%3C/text%3E%3C/svg%3E">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+:root { --ink:#1B2430; --muted:#5B6573; --line:#D8DEE6; --navy:#1F3864; --soft:#F4F6F9; }
+:root { --sky:#EAF3FB; --sky-line:#C9DDF0; --mint:#E8F6F0; --mint-line:#BFE3D2; --peach:#FDF1E8; --peach-line:#F3D6C2;
+        --lav:#F1EEFA; --rose:#FBEAEA; --teal:#2F7A6B; }
+html, body, .stApp { background:linear-gradient(135deg, #F1EEFA 0%, #EAF3FB 45%, #E8F6F0 100%) fixed; }
+.stApp, .stMarkdown, p, label, input, div { font-family:'IBM Plex Sans', sans-serif; color:var(--ink); }
+header[data-testid="stHeader"] { background:transparent; }
+/* outer frame: the whole calculator sits on one white card */
+.block-container { max-width:1120px; margin:2.2rem auto 2.5rem; padding:2.6rem 3.2rem 2.2rem !important;
+  background:#FFFFFF; border:1px solid #D5DCE6; border-radius:18px; box-shadow:0 10px 30px rgba(31,56,100,.10); }
+/* inner panels (st.container(border=True)) */
+div[data-testid="stVerticalBlockBorderWrapper"] { border:1px solid var(--sky-line) !important; border-radius:16px !important;
+  background:var(--sky); padding:.4rem .6rem .2rem; box-shadow:0 2px 6px rgba(47,122,107,.06); }
+div[data-testid="stHorizontalBlock"] > div:nth-child(2) div[data-testid="stVerticalBlockBorderWrapper"] {
+  background:var(--mint); border-color:var(--mint-line) !important; }
+div[data-testid="stHorizontalBlock"] div[data-testid="stHorizontalBlock"] div[data-testid="stVerticalBlockBorderWrapper"] {
+  background:inherit; }
+input[type="number"], div[data-baseweb="select"] > div, div[data-baseweb="input"] { background:#FFFFFF !important; border-radius:8px !important; }
+button[data-testid="stNumberInputStepDown"], button[data-testid="stNumberInputStepUp"] { background:var(--lav) !important; }
+.kicker { text-align:center; font-family:'IBM Plex Mono', monospace; font-size:0.92rem; letter-spacing:.24em; color:#6B5FA8; text-transform:uppercase; }
+.title { text-align:center; font-family:'Source Serif 4', Georgia, serif; font-size:3.6rem; font-weight:600; color:var(--ink); margin:.3rem 0 .1rem; letter-spacing:-.01em; }
+.rule { width:84px; height:4px; border-radius:3px; background:linear-gradient(90deg, #B8A9E8, #8EC5E8, #8FD3B6); margin:.9rem auto 1.1rem; }
+.lede { text-align:center; color:var(--muted); font-size:1.18rem; max-width:700px; margin:0 auto 2.2rem; line-height:1.6; }
+.sec { font-family:'Source Serif 4', Georgia, serif; font-size:1.65rem; font-weight:600; padding-bottom:.6rem; border-bottom:1px solid rgba(31,56,100,.12); margin-bottom:1.1rem; }
+div[data-testid="stWidgetLabel"] p { font-family:'IBM Plex Sans', sans-serif !important; font-weight:600 !important; font-size:1.08rem !important; color:var(--ink) !important; }
+input[type="number"] { font-family:'IBM Plex Mono', monospace !important; font-size:1.25rem !important; }
+div[data-baseweb="select"] div { font-size:1.15rem; }
+.cap { font-family:'IBM Plex Mono', monospace; font-size:0.88rem; letter-spacing:.12em; color:var(--muted); text-transform:uppercase; }
+.big { font-family:'IBM Plex Mono', monospace; font-size:5rem; font-weight:700; line-height:1.05; color:var(--navy); margin:.3rem 0 .2rem; }
+.big small { font-size:1.8rem; color:var(--muted); font-weight:500; }
+.hr { border-top:1px solid rgba(47,122,107,.18); margin:1.4rem 0 1.1rem; }
+.kv { display:flex; gap:3rem; }
+.kv .v { font-family:'IBM Plex Mono', monospace; font-size:1.55rem; font-weight:700; margin-top:.25rem; }
+.note { font-size:1.02rem; color:var(--muted); line-height:1.55; margin-top:1.1rem; }
+.warn { font-size:1.02rem; color:#8A3B2E; background:var(--rose); border:1px solid #F2CFCF; border-radius:8px; padding:.75rem 1rem; margin-top:1rem; }
+.eq { background:var(--lav); border:1px solid #D9D2F0; border-radius:12px; padding:1.4rem 1.7rem; margin-top:1.8rem; }
+.eq .f { font-family:'IBM Plex Mono', monospace; font-size:1.1rem; line-height:1.75; margin:.55rem 0 .5rem; }
+.eq .s { font-family:'IBM Plex Sans', sans-serif; font-size:0.98rem; color:var(--muted); line-height:1.6; }
+.read { background:#FFFFFF; border:1px solid var(--sky-line); border-radius:12px; padding:1.4rem 1.7rem 1rem; margin-top:1.8rem; }
+.readgrid { display:grid; grid-template-columns:auto 1fr; gap:2rem; align-items:start; }
+.dots { display:grid; grid-template-columns:repeat(10, 16px); gap:5px; }
+.dot { width:16px; height:16px; border-radius:50%; background:#E3E8EF; }
+.dot.on { background:var(--navy); }
+.read p { font-size:1.02rem; line-height:1.55; margin:.35rem 0 .6rem; }
+.read p.lead { font-size:1.12rem; }
+.bar { position:relative; height:10px; border-radius:6px; margin:.6rem 0 .2rem; background:linear-gradient(90deg, #E8F6F0, #EAF3FB, #F1EEFA, #D9D2F0); border:1px solid var(--line); }
+.bar .mark { position:absolute; top:-5px; width:4px; height:20px; margin-left:-2px; border-radius:2px; background:var(--navy); }
+.barlab { display:flex; justify-content:space-between; font-size:0.82rem; color:var(--muted); margin-bottom:.6rem; }
+@media (max-width: 700px) { .readgrid { grid-template-columns:1fr; } .read { padding:1rem .9rem; } }
+.idx { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:1.4rem 1.7rem 1.1rem; margin-top:1.8rem; }
+.idx table { width:100%; border-collapse:collapse; font-size:1rem; }
+.idx th { text-align:left; font-family:'IBM Plex Mono', monospace; font-size:0.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:500; padding:.45rem .5rem; border-bottom:1px solid var(--line); }
+.idx td { padding:.5rem .5rem; border-bottom:1px solid rgba(31,56,100,.07); vertical-align:middle; }
+.idx td.num { font-family:'IBM Plex Mono', monospace; font-size:1.05rem; }
+.idx .lab { display:block; font-size:0.86rem; color:var(--muted); }
+.idx .pill { font-size:0.85rem; padding:.15rem .6rem; border-radius:999px; white-space:nowrap; }
+.idx .pill.on { background:var(--lav); border:1px solid #D9D2F0; }
+.idx .pill.off { background:#FFFFFF; border:1px solid var(--line); color:var(--muted); }
+.idx .s { font-size:0.95rem; color:var(--muted); line-height:1.6; margin-top:.9rem; }
+@media (max-width: 700px) { .idx { padding:1rem .8rem; overflow-x:auto; } .idx td, .idx th { padding:.4rem .3rem; } }
+.foot { text-align:center; font-size:0.92rem; color:var(--muted); margin-top:1.5rem; }
+</style>
+
+<style>
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;line-height:1.6}
+.block-container{display:flow-root}
+.kicker{margin-top:1rem}
+.columns,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4rem;align-items:start}
+.pair{gap:1rem}
+.field{min-width:0;margin-bottom:1rem}
+.pair .field{margin:0}
+.columns>div>div[data-testid=stVerticalBlockBorderWrapper]{padding:1.1rem 1.3rem 1rem}
+.columns>div:nth-child(2)>div[data-testid=stVerticalBlockBorderWrapper]{padding-bottom:0}
+.hint{font-size:.88rem;color:var(--muted);margin:-.45rem 0 .75rem}
+.label-line{display:flex;align-items:center;justify-content:space-between;min-height:24px;margin-bottom:4px;gap:.1rem}
+.label-line label{font-size:14px;line-height:1.6;font-weight:400}
+.number,select{display:flex;align-items:center;height:40px;background:white;border:1px solid rgba(49,51,63,.18);border-radius:8px;width:100%;overflow:hidden}
+input,select{min-width:0;color:var(--ink)}
+input[type=number]{width:0;flex:1;appearance:textfield;outline:none;border:0;line-height:1.4;padding:8px 8px 8px 12px}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+select{display:block;appearance:none;font:400 14px/1.4 'IBM Plex Sans',sans-serif;padding:8px 32px 8px 8px;background-color:#f8f8fa;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 8l4 4 4-4' fill='none' stroke='%231b2430' stroke-width='1.6'/%3E%3C/svg%3E");background-size:20px;background-position:right 8px center;background-repeat:no-repeat}
+.number:focus-within,select:focus{outline:1px solid #ff4b4b;outline-offset:-1px}
+.number:has(input:invalid){border-color:#c22c2c}
+button{color:var(--ink);cursor:pointer;border:0;font:inherit}
+.number button{flex:0 0 32px;height:100%;display:grid;place-items:center;padding:0}
+.number button::before{content:"";width:9px;height:9px;background:linear-gradient(currentColor,currentColor) center/100% 1.6px no-repeat}
+.number button[data-dir="1"]::before{background:linear-gradient(currentColor,currentColor) center/100% 1.6px no-repeat,linear-gradient(currentColor,currentColor) center/1.6px 100% no-repeat}
+.number button:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
+.help{padding:0;background:none;border-radius:50%;width:16px;height:16px;flex:none;display:flex;align-items:center;justify-content:center;color:#626c79}
+.help:hover,.help:focus{color:#1b2430}
+.tip{position:fixed;z-index:5;max-width:min(280px,90vw);padding:7px 10px;font:14px/1.5 'IBM Plex Sans',sans-serif;color:var(--ink);border:1px solid #d8dee6;border-radius:8px;background:white;box-shadow:0 2px 6px #0002;pointer-events:none}
+.reset{background:white;font:400 14px/1.6 'IBM Plex Sans',sans-serif;border:1px solid rgba(49,51,63,.18);border-radius:8px;display:block;margin-top:16px;padding:4px 12px;min-height:40px}
+.reset:hover{color:#ff4b4b;border-color:#ff4b4b}
+.reset:active{background:#ff4b4b;color:white}
+.eval-summary{font:400 .82rem/1.6 'IBM Plex Mono',monospace;color:var(--muted);margin-top:.35rem}
+.hr{margin-top:1.2rem}
+.kv{flex-wrap:wrap;row-gap:.75rem}
+.readgrid>div,.columns>div{min-width:0}
+#interpretation:not(:empty){padding-top:1rem}
+.idx-scroll{width:100%;overflow-x:auto}
+.idx table{min-width:520px;margin-bottom:1rem}
+.idx table :is(td,th){border:1px solid rgba(49,51,63,.10)}
+.idx table td{border-bottom-color:rgba(31,56,100,.07)}
+.idx .pill{display:inline-block;line-height:1.6}
+.eq .f{overflow-wrap:anywhere}
+.foot a{color:var(--navy);text-decoration:none;font-weight:500}
+.foot a:hover{text-decoration:underline}
+@media(max-width:950px){.columns{gap:2rem}.kv{column-gap:1.5rem}}
+@media(max-width:820px){.columns{grid-template-columns:minmax(0,1fr);gap:4rem}.pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+  .block-container{padding:1.25rem 1rem 1.4rem!important;margin:.6rem auto 1.2rem;border-radius:12px}
+  .title{font-size:2.35rem}.lede{font-size:1.02rem;margin-bottom:1.4rem}
+  .big{font-size:3.5rem}.kv{column-gap:1.5rem}
+  .readgrid{grid-template-columns:minmax(0,1fr);gap:1.2rem}
+  .idx{padding:1rem .85rem;overflow:visible}.idx table{min-width:440px;font-size:.92rem}
+  .idx td,.idx th{padding:.42rem .35rem}
+}
+</style>
+</head>
+<body class="stApp">
+<main class="block-container">
+<div class="kicker">Age Weighted Health Assessment Score</div><div class="title">AWHAS calculator</div><div class="rule"></div><div class="lede">A multivariable logistic regression model estimating the probability of diabetes from anthropometric and demographic measurements, derived in 675,147 Indian adults (NFHS-5).</div>
+<div class="columns" data-testid="stHorizontalBlock">
+ <div><div data-testid="stVerticalBlockBorderWrapper">
+  <div class="sec">Your measurements</div>
+  <div class="hint">Example baseline values shown — enter measurements within the indicated ranges.</div>
+  <div class="field"><div class="label-line"><label for="weight">Weight, kg (25–200)</label><button type="button" class="help" aria-label="Help for Weight, kg (25–200)" aria-describedby="weight-help"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.6"/><path d="M6.1 6.2a1.9 1.9 0 1 1 3 1.55C8.4 8.2 8 8.5 8 9.35" stroke-linecap="round"/><circle cx="8" cy="11.45" r=".82" fill="currentColor" stroke="none"/></svg></button><span id="weight-help" role="tooltip" class="tip" hidden>Accepted range: 25.0 to 200.0 kg.</span></div><div class="number"><input id="weight" type="number" min="25.0" max="200.0" value="65.0" step="any" data-step="0.5" data-places="1" inputmode="decimal" required autocomplete="off">
+          <button type="button" data-testid="stNumberInputStepDown" aria-label="Decrease Weight, kg" data-key="weight" data-dir="-1"></button>
+          <button type="button" data-testid="stNumberInputStepUp" aria-label="Increase Weight, kg" data-key="weight" data-dir="1"></button></div></div>
+  <div class="field"><div class="label-line"><label for="height">Height, cm (120–210)</label><button type="button" class="help" aria-label="Help for Height, cm (120–210)" aria-describedby="height-help"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.6"/><path d="M6.1 6.2a1.9 1.9 0 1 1 3 1.55C8.4 8.2 8 8.5 8 9.35" stroke-linecap="round"/><circle cx="8" cy="11.45" r=".82" fill="currentColor" stroke="none"/></svg></button><span id="height-help" role="tooltip" class="tip" hidden>Accepted range: 120.0 to 210.0 cm.</span></div><div class="number"><input id="height" type="number" min="120.0" max="210.0" value="165.0" step="any" data-step="0.5" data-places="1" inputmode="decimal" required autocomplete="off">
+          <button type="button" data-testid="stNumberInputStepDown" aria-label="Decrease Height, cm" data-key="height" data-dir="-1"></button>
+          <button type="button" data-testid="stNumberInputStepUp" aria-label="Increase Height, cm" data-key="height" data-dir="1"></button></div></div>
+  <div class="field"><div class="label-line"><label for="waist">Waist circumference, cm (40–170)</label><button type="button" class="help" aria-label="Help for Waist circumference, cm (40–170)" aria-describedby="waist-help"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.6"/><path d="M6.1 6.2a1.9 1.9 0 1 1 3 1.55C8.4 8.2 8 8.5 8 9.35" stroke-linecap="round"/><circle cx="8" cy="11.45" r=".82" fill="currentColor" stroke="none"/></svg></button><span id="waist-help" role="tooltip" class="tip" hidden>Accepted range: 40.0 to 170.0 cm.</span></div><div class="number"><input id="waist" type="number" min="40.0" max="170.0" value="82.0" step="any" data-step="0.5" data-places="1" inputmode="decimal" required autocomplete="off">
+          <button type="button" data-testid="stNumberInputStepDown" aria-label="Decrease Waist circumference, cm" data-key="waist" data-dir="-1"></button>
+          <button type="button" data-testid="stNumberInputStepUp" aria-label="Increase Waist circumference, cm" data-key="waist" data-dir="1"></button></div></div>
+  <div class="field"><div class="label-line"><label for="hip">Hip circumference, cm (50–180; indices only)</label><button type="button" class="help" aria-label="Help for Hip circumference, cm (50–180; indices only)" aria-describedby="hip-help"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.6"/><path d="M6.1 6.2a1.9 1.9 0 1 1 3 1.55C8.4 8.2 8 8.5 8 9.35" stroke-linecap="round"/><circle cx="8" cy="11.45" r=".82" fill="currentColor" stroke="none"/></svg></button><span id="hip-help" role="tooltip" class="tip" hidden>Accepted range: 50.0 to 180.0 cm. Used only for secondary indices (WHR, BAI, AVI), not AWHAS.</span></div><div class="number"><input id="hip" type="number" min="50.0" max="180.0" value="95.0" step="any" data-step="0.5" data-places="1" inputmode="decimal" required autocomplete="off">
+          <button type="button" data-testid="stNumberInputStepDown" aria-label="Decrease Hip circumference, cm (indices only; not used by AWHAS)" data-key="hip" data-dir="-1"></button>
+          <button type="button" data-testid="stNumberInputStepUp" aria-label="Increase Hip circumference, cm (indices only; not used by AWHAS)" data-key="hip" data-dir="1"></button></div></div>
+  <div class="pair"><div class="field"><div class="label-line"><label for="age">Age, years (18–100)</label><button type="button" class="help" aria-label="Help for Age, years (18–100)" aria-describedby="age-help"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.6"/><path d="M6.1 6.2a1.9 1.9 0 1 1 3 1.55C8.4 8.2 8 8.5 8 9.35" stroke-linecap="round"/><circle cx="8" cy="11.45" r=".82" fill="currentColor" stroke="none"/></svg></button><span id="age-help" role="tooltip" class="tip" hidden>Accepted range: 18 to 100 years (NFHS-5 derivation cohort: 18–54 years).</span></div><div class="number"><input id="age" type="number" min="18" max="100" value="35" step="1" data-step="1" data-places="0" inputmode="numeric" required autocomplete="off">
+          <button type="button" data-testid="stNumberInputStepDown" aria-label="Decrease Age, years" data-key="age" data-dir="-1"></button>
+          <button type="button" data-testid="stNumberInputStepUp" aria-label="Increase Age, years" data-key="age" data-dir="1"></button></div></div><div class="field"><div class="label-line"><label for="sex">Sex</label></div><select id="sex"><option>Female</option><option selected>Male</option></select></div></div>
+  <button id="reset" type="button" class="reset">Reset to defaults</button>
+ </div></div>
+ <div><div data-testid="stVerticalBlockBorderWrapper">
+ <div class="sec">Estimated probability</div>
+ <div id="result" aria-live="polite"></div>
+ </div></div>
+</div>
+<div id="interpretation"></div>
+<div id="comparison"></div>
+<div class="eq"><div class="cap">Model equation</div><div class="f">AWHAS = −5.8183 + 0.0186·Weight − 0.0229·Height + 0.0296·Waist + 0.0700·Age − 0.2580·Sex</div><div class="s">Weight in kg, height and waist in cm, age in years; sex: female = 1, male = 0. Probability p = 1 / (1 + e<sup>−AWHAS</sup>). Fitted by logistic regression in 70% of adults aged 18–54 years (87.5% women) from India's National Family Health Survey-5 (2019–21); diabetes by adapted ADA criteria (single capillary glucose or medication). Externally evaluated in LASI (India, 45–54 years) and in non-Hispanic Asian participants of NHANES (USA).</div></div><div class="foot">No data entered here are stored · <a href="https://github.com/DiGeMed">DiGeMed Lab</a></div>
+</main>
+<script>
+(() => {
+"use strict";
+const AWHAS = {"intercept": -5.8183, "weight": 0.0186, "height": -0.0229, "waist": 0.0296, "age": 0.07, "female": -0.258};
+const DEV_AGE = [18, 54];
+const INDEX_INFO = {"WC": ["Waist circumference, cm", 1, [86.5, 0.686], [83.0, 0.683]], "AVI": ["Abdominal volume index", 2, [14.4, 0.686], [13.78, 0.683]], "WHtR": ["Waist-to-height ratio", 3, [0.528, 0.687], [0.555, 0.685]], "BRI": ["Body roundness index", 2, [3.89, 0.687], [4.45, 0.685]], "BMI": ["Body mass index, kg/m²", 2, [23.46, 0.656], [23.93, 0.678]], "BAI": ["Body adiposity index", 2, [26.16, 0.616], [32.34, 0.659]], "CI": ["Conicity index", 3, [1.272, 0.65], [1.252, 0.622]], "WHR": ["Waist-to-hip ratio", 3, [0.933, 0.656], [0.882, 0.608]], "ABSI": ["A body shape index", 4, [0.0821, 0.608], [0.0802, 0.566]]};
+const PCT_MEN = [0.2, 0.47, 0.54, 0.61, 0.66, 0.72, 0.78, 0.85, 0.91, 0.97, 1.04, 1.11, 1.19, 1.26, 1.34, 1.42, 1.52, 1.61, 1.7, 1.8, 1.91, 2.02, 2.14, 2.26, 2.39, 2.52, 2.67, 2.83, 2.99, 3.17, 3.35, 3.55, 3.75, 3.98, 4.21, 4.45, 4.72, 5.01, 5.32, 5.64, 5.99, 6.4, 6.88, 7.36, 7.95, 8.68, 9.56, 10.65, 12.23, 14.98, 62.4];
+const PCT_WOMEN = [0.08, 0.36, 0.41, 0.46, 0.5, 0.54, 0.58, 0.62, 0.66, 0.7, 0.74, 0.79, 0.84, 0.89, 0.94, 0.99, 1.05, 1.11, 1.17, 1.24, 1.31, 1.38, 1.46, 1.55, 1.63, 1.72, 1.82, 1.92, 2.03, 2.14, 2.26, 2.39, 2.52, 2.66, 2.81, 2.97, 3.15, 3.33, 3.53, 3.75, 4.0, 4.27, 4.56, 4.9, 5.29, 5.75, 6.34, 7.11, 8.26, 10.37, 72.17];
+const PREVALENCE = {"men": 3.82, "women": 2.59};
+const CUTOFF = 3.0;
+const ABOVE_CUTOFF = {"men": 43.9, "women": 29.7};
+const TEST_AUC = {"men": 0.753, "women": 0.738};
+const get = id => document.getElementById(id);
+const fields = ["weight","height","waist","hip","age"].map(get);
+const buttons = Array.from(document.querySelectorAll("button[data-key]"));
+
+// Use Python's round-to-even rule when the binary value is exactly midway.
+function fixed(x, nd) {
+  const a=Math.abs(x), half=a*2**(nd+1);
+  let s=a.toFixed(nd);
+  if (Number.isInteger(half) && half%2===1 && Number(s.slice(-1))%2===1)
+    s=s.slice(0,-1)+(Number(s.slice(-1))-1);
+  return (x<0?"-":"")+s;
+}
+function percentile(p,female) {
+  const q=female?PCT_WOMEN:PCT_MEN;
+  if(p<=q[0])return 0;
+  if(p>=q[q.length-1])return 100;
+  const i=q.findIndex(x=>x>=p);
+  return 2*(i-1)+2*(p-q[i-1])/(q[i]-q[i-1]);
+}
+function indices(weight,height,waist,hip) {
+  const h_m=height/100, wc_m=waist/100, bmi=weight/h_m**2;
+  return {
+    WC:waist, AVI:(2*waist**2+0.7*(waist-hip)**2)/1000,
+    WHtR:waist/height, BRI:364.2-365.5*Math.sqrt(1-(waist/(2*Math.PI))**2/(0.5*height)**2),
+    BMI:bmi, BAI:hip/h_m**1.5-18, CI:wc_m/(0.109*Math.sqrt(weight/h_m)),
+    WHR:waist/hip, ABSI:wc_m/(bmi**(2/3)*h_m**0.5)
+  };
+}
+  function formatProb(p) {
+    if (p < 0.05) return "<0.1";
+    if (p > 99.95) return ">99.9";
+    if (p < 1.0 || (p >= CUTOFF - 0.05 && p < CUTOFF + 0.05)) {
+      return p.toFixed(2);
+    }
+    return p.toFixed(1);
+  }
+
+  function formatPercentileText(pct) {
+    if (pct >= 99.5) return "<strong>more than 99%</strong>";
+    if (pct < 0.5) return "<strong>fewer than 1%</strong>";
+    return "about <strong>" + Math.round(pct) + "%</strong>";
+  }
+
+  function plausibilityWarnings(vals) {
+    const flags = [];
+    if (vals.BMI < 12.0 || vals.BMI > 70.0) {
+      flags.push(
+        "BMI (" + vals.BMI.toFixed(1) + " kg/m\u00B2) is outside the typical physiological range (12\u201370 kg/m\u00B2)."
+      );
+    }
+    if (vals.WHtR < 0.28 || vals.WHtR > 1.05) {
+      flags.push(
+        "Waist-to-height ratio (" + vals.WHtR.toFixed(2) + ") is outside typical anatomical proportions (0.28\u20131.05)."
+      );
+    }
+    if (vals.WHR < 0.50 || vals.WHR > 1.60) {
+      flags.push(
+        "Waist-to-hip ratio (" + vals.WHR.toFixed(2) + ") is unusual (typical range 0.50\u20131.60); verify waist and hip values."
+      );
+    }
+    return flags;
+  }
+
+
+function render() {
+  for(const button of buttons){
+    const f=get(button.dataset.key);
+    button.disabled=f.validity.valid && (button.dataset.dir==="1"?+f.value>=+f.max:+f.value<=+f.min);
+  }
+  if(fields.some(f=>!f.validity.valid || f.value==="")){
+    for(const id of ["result","interpretation","comparison"])get(id).innerHTML="";
+    return;
+  }
+  const [weight,height,waist,hip,age]=fields.map(f=>Number(f.value));
+  const female=get("sex").value==="Female", grp=female?"women":"men", c=AWHAS;
+  const lp=c.intercept+c.weight*weight+c.height*height+c.waist*waist+c.age*age+c.female*(female?1:0);
+  const p=100*(1/(1+Math.exp(-lp)));
+  const prob = formatProb(p).replace("<","&lt;").replace(">","&gt;");
+  const flags = plausibilityWarnings(indices(weight,height,waist,hip));
+  let result=`<div class="cap">AWHAS · estimated probability of diabetes</div><div class="big">${prob}<small>%</small></div><div class="eval-summary">Evaluated for: ${female?"Female":"Male"} · ${age} yrs · ${fixed(weight,1)} kg · ${fixed(height,1)} cm · Waist ${fixed(waist,1)} cm</div><div class="hr"></div><div class="kv"><div><div class="cap">AWHAS log-odds</div><div class="v">${fixed(lp,3)}</div></div><div><div class="cap">Sex coding</div><div class="v">${female ? 'F = 1' : 'M = 0'}</div></div></div>`;
+  if(age<DEV_AGE[0] || age>DEV_AGE[1])result+=`<div class="warn">Developed in adults aged ${DEV_AGE[0]}–${DEV_AGE[1]} years. In an older Indian cohort (LASI) the age term overestimated risk, so estimates above ${DEV_AGE[1]} years are not reliable.</div>`;
+  if(flags.length)result+=`<div class="warn"><b>Unusual measurement combination:</b> ${flags.join(" ")} Secondary shape indices may not be interpretable at extreme body proportions.</div>`;
+  result+=`<div class="note">Population-level estimate from a cross-sectional survey in which 2.7% had diabetes. It is not a diagnosis, a screening result or medical advice, and does not replace a blood glucose or HbA1c test.</div>`;
+  get("result").innerHTML=result;
+  const n_dots=Math.min(100,Math.max(0,Number(fixed(p,0))));
+  const dots='<span class="dot on"></span>'.repeat(n_dots)+'<span class="dot"></span>'.repeat(100-n_dots);
+  const pct=percentile(p,female),ratio=p/PREVALENCE[grp];
+  const lead = age>DEV_AGE[1] ?
+      `is an age-extrapolated model estimate (NFHS-5 covered ages 18–54): if the model held at age ${age}, among 100 ${grp} with these measurements,` :
+      `means that, among 100 ${grp} aged 18–54 in NFHS-5 with these measurements,`;
+  const freq = p<0.5 ? "<b>fewer than 1</b> had diabetes and <b>more than 99</b> did not" :
+      p>=99.5 ? "<b>more than 99</b> had diabetes and <b>fewer than 1</b> did not" :
+      `about <b>${n_dots}</b> had diabetes and about <b>${100-n_dots}</b> did not`;
+  get("interpretation").innerHTML=`<div class="read"><div class="sec">How to read this estimate</div><div class="readgrid"><div><div class="dots">${dots}</div></div><div><p class="lead"><b>${prob}%</b> ${lead} ${freq}.</p><div class="cap">Position among NFHS-5 ${grp}</div><div class="bar"><span class="mark" style="left:${fixed(pct,1)}%"></span></div><div class="barlab"><span>lowest</span><span>highest</span></div><p>Higher than ${formatPercentileText(pct)} of ${grp} aged 18–54 in NFHS-5.</p><p>The average for ${grp} in NFHS-5 was ${fixed(PREVALENCE[grp],1)}%, so this estimate is about <b>${ratio<0.05?"&lt;0.1":fixed(ratio,1)} times</b> the average.</p><p>The study threshold is ${fixed(CUTOFF,1)}% (the Youden-optimal cut-off). This estimate is <b>${p >= CUTOFF ? 'at or above' : 'below'}</b> it; ${fixed(ABOVE_CUTOFF[grp],0)}% of NFHS-5 ${grp} were at or above it.</p></div></div></div>`;
+  const vals=indices(weight,height,waist,hip);
+  let rows="",hasNA=false;
+  for(const [name,[label,nd,men,women]] of Object.entries(INDEX_INFO)){
+    const [cut,auc]=female?women:men,above=vals[name]>=cut;
+    const invalid=(name==="BAI"||name==="BRI") && vals[name]<0;
+    if(invalid)hasNA=true;
+    rows+=`<tr><td><b>${name}</b><span class="lab">${label}</span></td><td class="num">${invalid?"N/A*":fixed(vals[name],nd)}</td><td class="num">${fixed(cut,nd)}</td><td><span class="pill ${above ? 'on' : 'off'}">${invalid?'out of range':above?'at or above':'below'}</span></td><td class="num">${fixed(auc,3)}</td></tr>`;
+  }
+  get("comparison").innerHTML=`<div class="idx"><div class="sec">Individual anthropometric indices</div><div class="idx-scroll"><table><thead><tr><th>Index</th><th>Value</th><th>NFHS-5 cut-off (${female ? 'women' : 'men'})</th><th>Compared with cut-off</th><th>AUC in NFHS-5</th></tr></thead><tbody>${rows}</tbody></table></div><div class="s">Cut-offs maximise the Youden index for diabetes in NFHS-5 adults aged 18–54 years and are statistical reference values from this study, not clinical thresholds. AUC shows how well each index alone separated people with and without diabetes; AWHAS reached ${fixed(TEST_AUC[grp],3)} in ${grp} in the held-out test set.${hasNA?" *N/A indicates a non-physical negative value outside the geometric/empirical domain of BRI or BAI.":""}</div></div>`;
+}
+for (const f of fields){
+  f.addEventListener("input",render);
+  f.addEventListener("change",()=>{
+    if(f.validity.valid)f.value=fixed(+f.value,+f.dataset.places);
+    render();
+  });
+  f.addEventListener("blur",()=>{if(!f.validity.valid)f.reportValidity()});
+}
+get("sex").addEventListener("change",render);
+for(const b of buttons){
+  b.addEventListener("click",()=>{
+    const f=get(b.dataset.key);
+    const value=f.validity.valid?+f.value:+f.defaultValue;
+    const next=Math.max(+f.min,Math.min(+f.max,value+(+b.dataset.dir)*(+f.dataset.step)));
+    f.value=fixed(next,+f.dataset.places);
+    render();
+  });
+}
+get("reset").addEventListener("click",()=>{
+  for(const f of fields) f.value=f.defaultValue;
+  get("sex").value="Male";
+  render();
+});
+let currentTip=null;
+function closeTip(){
+  if(currentTip)currentTip.hidden=true;
+  currentTip=null;
+}
+function openTip(button){
+  closeTip();
+  const tip=get(button.getAttribute("aria-describedby"));
+  const box=button.getBoundingClientRect();
+  tip.hidden=false;
+  const x=Math.max(8, Math.min(innerWidth-tip.offsetWidth-8,box.right-tip.offsetWidth));
+  const y=box.bottom+4+tip.offsetHeight<innerHeight?box.bottom+4:box.top-4-tip.offsetHeight;
+  tip.style.left=x+"px";
+  tip.style.top=Math.max(4,y)+"px";
+  currentTip=tip;
+}
+for(const b of document.querySelectorAll(".help")){
+  b.addEventListener("mouseenter",()=>openTip(b));
+  b.addEventListener("focus",()=>openTip(b));
+  b.addEventListener("click",()=>openTip(b));
+  b.addEventListener("mouseleave",closeTip);
+  b.addEventListener("blur",closeTip);
+}
+window.addEventListener("scroll",closeTip,{passive:true});
+window.addEventListener("resize",closeTip);
+window.addEventListener("keydown",e=>{if(e.key==="Escape")closeTip()});
+
+render();
+})();
+
+</script></body></html>
